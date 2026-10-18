@@ -1,0 +1,97 @@
+<div class="top-bar">
+  <h1 class="page-title">{{ 'shoppingLists.title' | translate }}</h1>
+  <button
+    type="button"
+    class="btn btn-primary btn-icon new-list-btn"
+    [attr.aria-label]="'shoppingLists.newList' | translate"
+    (click)="openCreate()"
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+  </button>
+</div>
+
+@if (createOpen) {
+  <app-modal [title]="'shoppingLists.newListModalTitle' | translate" (closed)="closeCreate()">
+    <div class="shopping-list-form">
+      <label>
+        {{ 'shoppingLists.name' | translate }}
+        <input
+          type="text"
+          class="input"
+          [placeholder]="'shoppingLists.namePlaceholder' | translate"
+          [(ngModel)]="createName"
+        />
+      </label>
+      <label>
+        {{ 'shoppingLists.decklistLabel' | translate }}
+        <textarea
+          class="input"
+          rows="8"
+          [placeholder]="'shoppingLists.decklistPlaceholder' | translate"
+          [(ngModel)]="createDecklistText"
+        ></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeCreate()">{{ 'common.cancel' | translate }}</button>
+        <button type="button" class="btn btn-primary" [disabled]="creating" (click)="submitCreate()">
+          {{ creating ? ('shoppingLists.creating' | translate) : ('shoppingLists.create' | translate) }}
+        </button>
+      </div>
+    </div>
+  </app-modal>
+}
+
+@if (loading) {
+  <p>{{ 'common.loading' | translate }}</p>
+} @else if (shoppingLists.length === 0) {
+  <p>{{ 'shoppingLists.noneYet' | translate }}</p>
+} @else {
+  <div class="shopping-list-grid">
+    @for (list of shoppingLists; track list.id) {
+      <div class="shopping-list-card" (click)="openList(list)">
+        <div class="shopping-list-card-name">{{ list.name }}</div>
+        <div class="shopping-list-card-progress">
+          {{ 'shoppingLists.progress' | translate: { owned: list.fully_got_cards, total: list.total_cards } }}
+        </div>
+        <div class="shopping-list-card-count">
+          {{ 'decklistPreview.uniqueTotal' | translate: { unique: list.total_cards, total: list.total_quantity_needed } }}
+        </div>
+        <div class="shopping-list-card-date">{{ list.created_at | date: 'dd/MM/yyyy' }}</div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="openRename(list, $event)">{{ 'common.rename' | translate }}</button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="openDeleteConfirm(list, $event)">{{ 'common.delete' | translate }}</button>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+@if (renameTarget) {
+  <app-modal [title]="'shoppingLists.renameTitle' | translate" (closed)="closeRename()">
+    <label>
+      {{ 'shoppingLists.name' | translate }}
+      <input type="text" class="input" [(ngModel)]="renameValue" />
+    </label>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" (click)="closeRename()">{{ 'common.cancel' | translate }}</button>
+      <button type="button" class="btn btn-primary" [disabled]="renaming" (click)="submitRename()">
+        {{ renaming ? ('common.saving' | translate) : ('common.save' | translate) }}
+      </button>
+    </div>
+  </app-modal>
+}
+
+@if (deleteTarget) {
+  <app-modal [title]="'shoppingLists.deleteTitle' | translate" (closed)="closeDeleteConfirm()">
+    <p>{{ 'shoppingLists.deleteBody' | translate }}</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" (click)="closeDeleteConfirm()">{{ 'common.cancel' | translate }}</button>
+      <button type="button" class="btn btn-danger" [disabled]="deleting" (click)="confirmDelete()">
+        {{ deleting ? ('common.deleting' | translate) : ('common.delete' | translate) }}
+      </button>
+    </div>
+  </app-modal>
+}

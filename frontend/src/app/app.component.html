@@ -1,0 +1,79 @@
+@if (!isSharedRoute) {
+  <header class="app-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="#fff" stroke="#1c1e21" stroke-width="4" />
+        <path d="M3 32a29 29 0 0 1 58 0z" fill="#d6262a" stroke="#1c1e21" stroke-width="4" />
+        <rect x="3" y="30" width="58" height="4" fill="#1c1e21" />
+        <circle cx="32" cy="32" r="9" fill="#fff" stroke="#1c1e21" stroke-width="4" />
+        <circle cx="32" cy="32" r="3.5" fill="#fff" />
+      </svg>
+      <h1>{{ title }}</h1>
+    </div>
+    <button
+      type="button"
+      class="nav-toggle-btn"
+      [attr.aria-label]="'nav.toggleMenu' | translate"
+      [attr.aria-expanded]="navOpen"
+      (click)="toggleNav()"
+      >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <div class="nav-group">
+      <nav [class.open]="navOpen">
+        <a routerLink="/browse" routerLinkActive="active" (click)="closeNav()">{{ 'nav.browse' | translate }}</a>
+        <a routerLink="/sets" routerLinkActive="active" (click)="closeNav()">{{ 'nav.sets' | translate }}</a>
+        <a routerLink="/collection" routerLinkActive="active" (click)="closeNav()">{{ 'nav.collection' | translate }}</a>
+        <div class="nav-menu" [class.open]="openMenu === 'play'" routerLinkActive="active-group">
+          <button type="button" (click)="toggleMenu('play')" [attr.aria-expanded]="openMenu === 'play'">{{ 'nav.play' | translate }} <span aria-hidden="true">▾</span></button>
+          <div class="nav-menu-items">
+            <a routerLink="/decks" routerLinkActive="active" (click)="closeNav()">{{ 'nav.decks' | translate }}</a>
+            <a routerLink="/combats" routerLinkActive="active" (click)="closeNav()">{{ 'nav.combats' | translate }}</a>
+          </div>
+        </div>
+        <div class="nav-menu" [class.open]="openMenu === 'track'" routerLinkActive="active-group">
+          <button type="button" (click)="toggleMenu('track')" [attr.aria-expanded]="openMenu === 'track'">{{ 'nav.track' | translate }} <span aria-hidden="true">▾</span></button>
+          <div class="nav-menu-items">
+            <a routerLink="/purchases" routerLinkActive="active" (click)="closeNav()">{{ 'nav.purchases' | translate }}</a>
+            <a routerLink="/missing" routerLinkActive="active" (click)="closeNav()">{{ 'nav.missingCards' | translate }}</a>
+            <a routerLink="/shopping-lists" routerLinkActive="active" (click)="closeNav()">{{ 'nav.shoppingLists' | translate }}</a>
+          </div>
+        </div>
+        <div class="nav-menu" [class.open]="openMenu === 'tools'" routerLinkActive="active-group">
+          <button type="button" (click)="toggleMenu('tools')" [attr.aria-expanded]="openMenu === 'tools'">{{ 'nav.tools' | translate }} <span aria-hidden="true">▾</span></button>
+          <div class="nav-menu-items">
+            <a routerLink="/scan" routerLinkActive="active" (click)="closeNav()">{{ 'nav.scan' | translate }}</a>
+            <a routerLink="/convert" routerLinkActive="active" (click)="closeNav()">{{ 'nav.convert' | translate }}</a>
+          </div>
+        </div>
+        <div class="nav-menu gestion-menu" [class.open]="openMenu === 'manage'" routerLinkActive="active-group">
+          <button type="button" (click)="toggleMenu('manage')" [attr.aria-expanded]="openMenu === 'manage'">{{ 'nav.manage' | translate }} <span aria-hidden="true">▾</span></button>
+          <div class="nav-menu-items">
+            @if (isAdmin) {
+              <a routerLink="/catalog-management" routerLinkActive="active" (click)="closeNav()">{{ 'nav.catalogManagement' | translate }}</a>
+            }
+            <a routerLink="/gestion" routerLinkActive="active" (click)="closeNav()">{{ 'nav.gestion' | translate }}</a>
+          </div>
+        </div>
+      </nav>
+      <a class="apps-link" [href]="appsUrl" [attr.aria-label]="'nav.backToApps' | translate">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+      </a>
+    </div>
+  </header>
+}
+
+<app-toast />
+
+<main class="app-content">
+  <router-outlet />
+</main>

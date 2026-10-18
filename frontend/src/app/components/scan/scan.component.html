@@ -1,0 +1,113 @@
+<h2>{{ 'nav.scan' | translate }}</h2>
+
+<div class="scan-mode-toggle">
+  <span class="scan-mode-label">{{ 'scan.modeLabel' | translate }}</span>
+  <button
+    type="button"
+    class="btn-sm"
+    [class.active]="scanLanguage === 'en'"
+    (click)="setScanLanguage('en')"
+  >
+    {{ 'scan.modeEn' | translate }}
+  </button>
+  <button
+    type="button"
+    class="btn-sm"
+    [class.active]="scanLanguage === 'fr'"
+    (click)="setScanLanguage('fr')"
+  >
+    {{ 'scan.modeFr' | translate }}
+  </button>
+</div>
+
+<div class="scan-viewport" [style.aspect-ratio]="videoAspectRatio || 3 / 4">
+  <video #video muted playsinline></video>
+  <canvas #canvas hidden></canvas>
+
+  @if (guideBoxStyle) {
+    <div
+      class="guide-box"
+      [style.left]="guideBoxStyle.left"
+      [style.top]="guideBoxStyle.top"
+      [style.width]="guideBoxStyle.width"
+      [style.height]="guideBoxStyle.height"
+    ></div>
+  }
+
+  @if (cameraError) {
+    <div class="overlay">
+      <p class="message error">{{ 'scan.cameraError' | translate }}</p>
+    </div>
+  }
+
+  @if (result?.matched && result?.card) {
+    <div class="overlay result-overlay" [class.owned]="result!.owned" [class.not-owned]="!result!.owned">
+      <img [src]="thumbnailUrl(result!.card!.image_path)" [alt]="result!.card!.name | cardDisplayName" />
+      <div class="result-info">
+        <strong>{{ result!.card!.name | cardDisplayName }}</strong>
+        <span>{{ result!.card!.set_name }} · {{ result!.card!.card_number }}</span>
+        @if (result!.owned) {
+          <div class="variant-badges">
+            @for (v of result!.variants; track v.variant_type) {
+              <span class="badge badge-success">{{ variantLabel(v.variant_type) }} × {{ v.quantity }}</span>
+            }
+          </div>
+        } @else {
+          <span class="badge badge-warning">{{ 'scan.notOwned' | translate }}</span>
+        }
+      </div>
+    </div>
+  }
+
+  @if (noMatch) {
+    <div class="overlay hint-overlay">
+      <p>{{ 'scan.hint' | translate }}</p>
+    </div>
+  }
+
+  @if (candidates.length > 0) {
+    <div class="overlay candidate-overlay">
+      <p class="candidate-title">{{ 'scan.candidateTitle' | translate }}</p>
+      <ul class="candidate-list">
+        @for (candidate of candidates; track candidate.card.id) {
+          <li>
+            <button type="button" class="candidate-btn" (click)="selectCandidate(candidate)">
+              <img [src]="thumbnailUrl(candidate.card.image_path)" [alt]="candidate.card.name | cardDisplayName" />
+              <span class="candidate-name">{{ candidate.card.name | cardDisplayName }}</span>
+              <span class="candidate-set">{{ candidate.card.set_name }} · {{ candidate.card.card_number }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      <button type="button" class="candidate-dismiss" (click)="dismissCandidates()">
+        {{ 'scan.candidateNone' | translate }}
+      </button>
+    </div>
+  }
+</div>
+
+@if (recentScans.length > 0) {
+  <div class="recent-scans">
+    <h3>{{ 'scan.recentTitle' | translate }}</h3>
+    <ul>
+      @for (scan of recentScans; track scan.card!.id) {
+        <li [class.owned]="scan.owned" [class.not-owned]="!scan.owned">
+          <img [src]="thumbnailUrl(scan.card!.image_path)" [alt]="scan.card!.name | cardDisplayName" />
+          <div class="recent-scan-info">
+            <strong>{{ scan.card!.name | cardDisplayName }}</strong>
+            <span>{{ scan.card!.set_name }} · {{ scan.card!.card_number }}</span>
+          </div>
+          @if (scan.owned) {
+            <div class="variant-badges">
+              @for (v of scan.variants; track v.variant_type) {
+                <span class="badge badge-success">{{ variantLabel(v.variant_type) }} × {{ v.quantity }}</span>
+              }
+            </div>
+          } @else {
+            <span class="badge badge-warning">{{ 'scan.notOwned' | translate }}</span>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+}

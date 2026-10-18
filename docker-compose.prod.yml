@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pokemon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: pokemon_cards
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pokemon -d pokemon_cards"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    command: /bin/sh -c "/opt/venv/bin/alembic upgrade head && /opt/venv/bin/uvicorn app:app --host 0.0.0.0 --port 8000"
+    volumes:
+      - backend_data:/app/data
+      - ./DATA:/catalog-source:ro
+    environment:
+      DATABASE_URL: postgresql://pokemon:${POSTGRES_PASSWORD}@db:5432/pokemon_cards
+      CORS_ORIGINS: https://cards.alanbignon.com
+      CATALOG_DATA_ROOT: /catalog-source
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    container_name: pokemon-cards-frontend
+    build: ./frontend
+    depends_on:
+      - backend
+    networks:
+      - default
+      - edge_net
+
+networks:
+  edge_net:
+    external: true
+
+volumes:
+  pgdata:
+  backend_data:

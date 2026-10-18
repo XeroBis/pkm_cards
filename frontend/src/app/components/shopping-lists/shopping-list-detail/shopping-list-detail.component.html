@@ -1,0 +1,129 @@
+@if (loading) {
+  <p>{{ 'common.loading' | translate }}</p>
+} @else if (shoppingList) {
+  <div class="detail-header">
+    <a routerLink="/shopping-lists" class="back-link">&larr; {{ 'shoppingLists.detail.back' | translate }}</a>
+    <h1 class="page-title">{{ shoppingList.name }}</h1>
+    <span class="progress-badge">
+      {{ 'shoppingLists.progress' | translate: { owned: shoppingList.fully_got_cards, total: shoppingList.total_cards } }}
+    </span>
+    <span class="count-badge">
+      {{ 'decklistPreview.uniqueTotal' | translate: { unique: shoppingList.total_cards, total: shoppingList.total_quantity_needed } }}
+    </span>
+    <button type="button" class="btn btn-secondary" (click)="openPaste()">
+      {{ 'shoppingLists.detail.pasteMore' | translate }}
+    </button>
+  </div>
+
+  @if (pasteOpen) {
+    <app-modal [title]="'shoppingLists.detail.pasteMore' | translate" (closed)="closePaste()">
+      <div class="paste-form">
+        <textarea
+          class="input"
+          rows="10"
+          [placeholder]="'shoppingLists.decklistPlaceholder' | translate"
+          [(ngModel)]="pasteText"
+        ></textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closePaste()">{{ 'common.cancel' | translate }}</button>
+          <button type="button" class="btn btn-primary" [disabled]="pasting" (click)="submitPaste()">
+            {{ pasting ? ('shoppingLists.detail.pasteAdding' | translate) : ('shoppingLists.detail.pasteSubmit' | translate) }}
+          </button>
+        </div>
+      </div>
+    </app-modal>
+  }
+
+  <div class="toolbar">
+    <input
+      type="text"
+      class="input card-search"
+      [placeholder]="'shoppingLists.detail.searchPlaceholder' | translate"
+      [(ngModel)]="search"
+    />
+
+    <select class="select" [(ngModel)]="filter">
+      <option value="all">{{ 'shoppingLists.detail.filterAll' | translate }}</option>
+      <option value="missing">{{ 'shoppingLists.detail.filterMissing' | translate }}</option>
+      <option value="fully_got">{{ 'shoppingLists.detail.filterFullyGot' | translate }}</option>
+    </select>
+
+    <select class="select" [(ngModel)]="sortDirection">
+      <option value="asc">{{ 'shoppingLists.detail.sortNameAsc' | translate }}</option>
+      <option value="desc">{{ 'shoppingLists.detail.sortNameDesc' | translate }}</option>
+    </select>
+
+    <div class="lang-toggle">
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-primary]="nameLanguage === 'en'"
+        [class.btn-secondary]="nameLanguage !== 'en'"
+        (click)="nameLanguage = 'en'"
+      >EN</button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-primary]="nameLanguage === 'fr'"
+        [class.btn-secondary]="nameLanguage !== 'fr'"
+        (click)="nameLanguage = 'fr'"
+      >FR</button>
+    </div>
+  </div>
+
+  @if (shoppingList.cards.length === 0) {
+    <p>{{ 'shoppingLists.detail.empty' | translate }}</p>
+  } @else if (filteredCards.length === 0) {
+    <p>{{ 'shoppingLists.detail.noMatches' | translate }}</p>
+  } @else {
+    <div class="card-list">
+      @for (card of filteredCards; track card.id) {
+        <div class="card-row" [class.fully-got]="isFullyGot(card)">
+          <img [src]="imageUrl(card)" [alt]="displayName(card)" class="card-thumb" loading="lazy" />
+          <div class="card-info">
+            <div class="card-name">{{ displayName(card) }}</div>
+            <div class="card-set">{{ card.set_name }}</div>
+          </div>
+          <div class="card-needed">
+            <span class="needed-label">{{ 'shoppingLists.detail.needed' | translate }}</span>
+            <span class="needed-value">{{ card.quantity_needed }}</span>
+          </div>
+          <div class="card-owned-stepper">
+            <span class="owned-label">{{ 'shoppingLists.detail.owned' | translate }}</span>
+            <button
+              type="button"
+              class="btn btn-sm btn-secondary"
+              [disabled]="card.quantity_owned <= 0"
+              (click)="changeQuantityOwned(card, -1)"
+            >-</button>
+            <span class="owned-value">{{ card.quantity_owned }}</span>
+            <button
+              type="button"
+              class="btn btn-sm btn-secondary"
+              [disabled]="card.quantity_owned >= card.quantity_needed"
+              (click)="changeQuantityOwned(card, 1)"
+            >+</button>
+          </div>
+          @if (isFullyGot(card)) {
+            <span class="fully-got-badge">&#10003;</span>
+          }
+          <button type="button" class="btn btn-ghost btn-sm remove-btn" (click)="openRemoveConfirm(card)">
+            {{ 'shoppingLists.detail.removeCard' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (removeTarget) {
+    <app-modal [title]="'shoppingLists.detail.removeCardConfirmTitle' | translate" (closed)="closeRemoveConfirm()">
+      <p>{{ 'shoppingLists.detail.removeCardConfirmBody' | translate }}</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeRemoveConfirm()">{{ 'common.cancel' | translate }}</button>
+        <button type="button" class="btn btn-danger" [disabled]="removing" (click)="confirmRemove()">
+          {{ removing ? ('common.deleting' | translate) : ('shoppingLists.detail.removeCard' | translate) }}
+        </button>
+      </div>
+    </app-modal>
+  }
+}

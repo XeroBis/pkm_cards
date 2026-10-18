@@ -1,0 +1,13 @@
+:host {
+  display: contents;
+}
+
+// The modal is rendered as a sibling of the trigger button inside this
+// component's (display: contents) host, so it would otherwise become a real
+// flex/grid item in whatever layout contains app-gestion-button -- shifting
+// or wrapping the trigger button when the modal opens/closes. Its own
+// content is position: fixed regardless, so it doesn't need to occupy a box
+// in the surrounding layout.
+:host ::ng-deep app-modal {
+  display: contents;
+}

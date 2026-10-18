@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#242424" stroke-width="4"/>
+  <path d="M 4 50 A 46 46 0 0 1 96 50 Z" fill="#161616" stroke="#242424" stroke-width="4"/>
+  <path d="M 4 50 A 46 46 0 0 1 96 50" fill="none" stroke="#e02020" stroke-width="5" opacity="0.85"/>
+  <rect x="4" y="47" width="92" height="6" fill="#242424"/>
+  <circle cx="50" cy="50" r="13" fill="#f5f5f5" stroke="#242424" stroke-width="4"/>
+  <circle cx="50" cy="50" r="5.5" fill="#e02020"/>
+  <text x="50" y="56" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">R</text>
+</svg>

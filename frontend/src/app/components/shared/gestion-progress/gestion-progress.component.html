@@ -1,0 +1,15 @@
+<div class="gestion-progress" [class.is-done]="done">
+  <div class="gestion-progress-bar">
+    <div class="gestion-progress-fill" [style.width.%]="percent"></div>
+  </div>
+  <div class="gestion-progress-label">
+    <span>{{ label }}</span>
+    <span>{{ percent }}%</span>
+  </div>
+  @if (detail) {
+    <div class="gestion-progress-detail">{{ detail }}</div>
+  }
+  <div class="gestion-progress-counts">
+    <ng-content select="[counts]"></ng-content>
+  </div>
+</div>

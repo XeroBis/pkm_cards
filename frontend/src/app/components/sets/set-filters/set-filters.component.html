@@ -1,0 +1,34 @@
+        <section class="surface filters">
+    <div class="rarity-search-row">
+      <div class="rarity-toggle-row">
+      <button type="button" class="rarity-toggle-btn" [class.active]="selectedRarities.size === 0" [attr.aria-pressed]="selectedRarities.size === 0" [attr.aria-label]="'sets.allRarities' | translate" [title]="'sets.allRarities' | translate" (click)="raritiesChange.emit(newSet())">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 17H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2" />
+          <path d="M11 20H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2" />
+          <rect x="11" y="11" width="10" height="12" rx="1" />
+        </svg>
+      </button>
+      @for (category of rarities; track category) {
+        <button type="button" class="rarity-toggle-btn" [class.active]="selectedRarities.has(category)" [attr.aria-pressed]="selectedRarities.has(category)" [attr.aria-label]="category" [title]="category" (click)="toggleRarity(category)">
+          <img [src]="rarityIcon(category)" [alt]="category" (error)="onRarityIconError($event)" />
+          <span class="rarity-fallback">{{ category }}</span>
+        </button>
+      }
+      </div>
+      <ng-content />
+    </div>
+    <div class="reverse-filters" [attr.aria-label]="'filters.printVariant' | translate">
+      <button type="button" class="rarity-toggle-btn" [class.active]="selectedVariants.length === 0" [attr.aria-pressed]="selectedVariants.length === 0" [attr.aria-label]="'sets.allVariants' | translate" [title]="'sets.allVariants' | translate" (click)="toggleVariant('all')">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 17H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2" />
+          <path d="M11 20H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2" />
+          <rect x="11" y="11" width="10" height="12" rx="1" />
+        </svg>
+      </button>
+      @for (variant of variants; track variant) {
+        <button type="button" class="rarity-toggle-btn" [class.active]="selectedVariants.includes(variant)" [attr.aria-pressed]="selectedVariants.includes(variant)" [attr.aria-label]="variantLabels[variant]" [title]="variantLabels[variant]" (click)="toggleVariant(variant)">
+          <img [src]="variantIcon(variant)" [alt]="variantLabels[variant]" />
+        </button>
+      }
+    </div>
+        </section>

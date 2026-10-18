@@ -1,0 +1,378 @@
+<div class="set-detail-page">
+  <a routerLink="/sets" class="back-link">&larr; Back to Sets</a>
+
+  @if (loading) {
+    <p>Loading...</p>
+  } @else {
+    <div class="set-detail-header">
+      <img class="set-detail-logo" [src]="logoUrl()" [alt]="setName" (error)="onLogoError($event)" />
+      <h2>{{ setName }}</h2>
+      <span class="card-count">{{ displayedCount }} cards</span>
+      <div class="completion">
+        <div class="completion-bar">
+          <div class="completion-fill" [style.width.%]="displayedCompletionPercent"></div>
+        </div>
+        <span class="completion-label">{{ displayedCompletionPercent }}%</span>
+      </div>
+    </div>
+
+    <div class="set-detail-filters">
+      <div class="set-detail-filters-left">
+        <app-set-filters [rarities]="availableRarities" [variants]="exportVariantTypes"
+          [selectedRarities]="selectedRarities" [selectedVariants]="selectedVariants"
+          (raritiesChange)="onRaritiesChange($event)" (variantsChange)="onVariantsChange($event)">
+          <input
+            type="text"
+            class="input"
+            placeholder="Search this set..."
+            aria-label="Search this set"
+            [ngModel]="search"
+            (ngModelChange)="onSearchChange($event)"
+          />
+        </app-set-filters>
+      </div>
+      <div class="set-detail-filters-right">
+        <button
+          type="button"
+          class="btn btn-secondary btn-icon"
+          [class.active]="duplicatesOnly"
+          [attr.aria-label]="'sets.duplicatesOnly' | translate"
+          [title]="'sets.duplicatesOnly' | translate"
+          [attr.aria-pressed]="duplicatesOnly"
+          (click)="toggleDuplicatesOnly()"
+        >
+          <span aria-hidden="true">2+</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary btn-icon"
+          [class.active]="missingOnly"
+          [attr.aria-label]="'sets.missingOnly' | translate"
+          [title]="'sets.missingOnly' | translate"
+          (click)="toggleMissingOnly()"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="12" height="12" rx="1.5" />
+            @if (missingOnly) {
+              <path d="M5 8h6" />
+            }
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary btn-icon"
+          [class.active]="excludeInDeck"
+          [attr.aria-label]="'sets.excludeInDeck' | translate"
+          [title]="'sets.excludeInDeck' | translate"
+          (click)="toggleExcludeInDeck()"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="12" height="10" rx="1.5" />
+            <path d="M2 6.5h12" />
+            @if (excludeInDeck) {
+              <path d="M2 2l12 12" />
+            }
+          </svg>
+        </button>
+        <div class="view-toggle">
+          <button
+            type="button"
+            class="btn"
+            [class.active]="view === 'grid'"
+            [attr.aria-label]="'sets.viewGrid' | translate"
+            [title]="'sets.viewGrid' | translate"
+            (click)="setView('grid')"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="btn"
+            [class.active]="view === 'checklist'"
+            [attr.aria-label]="'sets.viewChecklist' | translate"
+            [title]="'sets.viewChecklist' | translate"
+            (click)="setView('checklist')"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6l1.5 1.5L7 5"></path>
+              <path d="M3 12l1.5 1.5L7 11"></path>
+              <path d="M3 18l1.5 1.5L7 17"></path>
+              <line x1="10" y1="6" x2="21" y2="6"></line>
+              <line x1="10" y1="12" x2="21" y2="12"></line>
+              <line x1="10" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="btn"
+            [class.active]="view === 'binder'"
+            [attr.aria-label]="'sets.viewBinder' | translate"
+            [title]="'sets.viewBinder' | translate"
+            [attr.aria-pressed]="view === 'binder'"
+            (click)="setView('binder')"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="2" />
+              <path d="M8.7 2v20M15.3 2v20M2 8.7h20M2 15.3h20" />
+            </svg>
+          </button>
+        </div>
+        <button
+          type="button"
+          class="btn btn-secondary btn-icon"
+          [attr.aria-label]="'sets.exportMissing' | translate"
+          [title]="'sets.exportMissing' | translate"
+          (click)="openExportModal()"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 1.5v9" />
+            <path d="M4.5 7 8 10.5 11.5 7" />
+            <path d="M2 12.5v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary btn-icon"
+          [attr.aria-label]="'sets.shareSet' | translate"
+          [title]="'sets.shareSet' | translate"
+          (click)="openShareModal()"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12.5" cy="3.5" r="1.8" />
+            <circle cx="3.5" cy="8" r="1.8" />
+            <circle cx="12.5" cy="12.5" r="1.8" />
+            <path d="M5.1 7.1 10.9 4.4M5.1 8.9 10.9 11.6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <app-set-card-grid [cards]="filteredCards" [adapter]="gridAdapter" [mode]="variantDisplayMode" [view]="view"
+      [interactive]="true" [localizeNames]="true" [controls]="gridControls" [checklistControls]="checklistControls" />
+    <ng-template #checklistControls let-card let-variant="variant">
+      <div class="checklist-stepper" [class.owned]="variantTileOwnedQuantity(card, variant) > 0">
+                        @if (variantTileOwnedQuantity(card, variant) > 0) {
+                          <button
+                            type="button"
+                            class="qty-controls-btn"
+                            [disabled]="isPending(card)"
+                            (click)="stepVariantQuantity(card, variant, -1, $event)"
+                            [attr.aria-label]="'sets.decreaseQuantity' | translate"
+                          >
+                            −
+                          </button>
+                        }
+                        <span class="qty-controls-value">{{ variantTileOwnedQuantity(card, variant) }}</span>
+                        <button
+                          type="button"
+                          class="qty-controls-btn"
+                          [disabled]="isPending(card)"
+                          (click)="stepVariantQuantity(card, variant, 1, $event)"
+                          [attr.aria-label]="'sets.increaseQuantity' | translate"
+                        >
+                          +
+                        </button>
+                      </div>
+    </ng-template>
+      <ng-template #gridControls let-card let-variant="variant">
+        @if (variant) {
+          <div class="qty-controls">
+                    @if (variantTileOwnedQuantity(card, variant) > 0) {
+                      <button
+                        type="button"
+                        class="qty-controls-btn"
+                        [disabled]="isPending(card)"
+                        (click)="stepVariantQuantity(card, variant, -1, $event)"
+                        [attr.aria-label]="'sets.decreaseQuantity' | translate"
+                      >
+                        −
+                      </button>
+                      <span class="qty-controls-value">{{ variantTileOwnedQuantity(card, variant) }}</span>
+                      <button
+                        type="button"
+                        class="qty-controls-btn"
+                        [disabled]="isPending(card)"
+                        (click)="stepVariantQuantity(card, variant, 1, $event)"
+                        [attr.aria-label]="'sets.increaseQuantity' | translate"
+                      >
+                        +
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="qty-controls-btn qty-controls-add"
+                        [disabled]="isPending(card)"
+                        (click)="stepVariantQuantity(card, variant, 1, $event)"
+                        [attr.aria-label]="'sets.addToCollection' | translate"
+                      >
+                        +
+                      </button>
+                    }
+                  </div>
+        } @else {
+          <div class="qty-controls">
+              @if (quantityOwned(card) > 0) {
+                <button
+                  type="button"
+                  class="qty-controls-btn"
+                  [disabled]="isPending(card)"
+                  (click)="stepQuantity(card, -1, $event)"
+                  [attr.aria-label]="'sets.decreaseQuantity' | translate"
+                >
+                  −
+                </button>
+                <span class="qty-controls-value">{{ quantityOwned(card) }}</span>
+                <button
+                  type="button"
+                  class="qty-controls-btn"
+                  [disabled]="isPending(card)"
+                  (click)="stepQuantity(card, 1, $event)"
+                  [attr.aria-label]="'sets.increaseQuantity' | translate"
+                >
+                  +
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="qty-controls-btn qty-controls-add"
+                  [disabled]="isPending(card)"
+                  (click)="stepQuantity(card, 1, $event)"
+                  [attr.aria-label]="'sets.addToCollection' | translate"
+                >
+                  +
+                </button>
+              }
+            </div>
+        }
+      </ng-template>
+  }
+</div>
+
+@if (detailCard) {
+  <app-modal [title]="detailCard.name | cardDisplayName" [wide]="true" (closed)="closeDetail()">
+    <app-card-detail [card]="detailCard" [imageUrl]="detailImageUrl()" [initialVariantType]="detailVariant?.variant_type ?? null" />
+  </app-modal>
+}
+
+@if (exportModalOpen) {
+  <app-modal [title]="'sets.exportMissing' | translate" (closed)="closeExportModal()">
+    <div class="export-missing-modal">
+      <div class="export-missing-field">
+        <span class="export-missing-label">{{ 'sets.exportVariant' | translate }}</span>
+        <div class="rarity-toggle-row">
+          @for (variant of exportVariantTypes; track variant) {
+            <button type="button" class="rarity-toggle-btn" [class.active]="exportVariantType === variant" [attr.aria-pressed]="exportVariantType === variant" [attr.aria-label]="exportVariantLabels[variant]" [title]="exportVariantLabels[variant]" (click)="exportVariantType = variant">
+              <img [src]="exportVariantIcon(variant)" [alt]="exportVariantLabels[variant]" />
+            </button>
+          }
+        </div>
+      </div>
+      @if (availableRarities.length > 0) {
+        <div class="export-missing-field">
+          <span class="export-missing-label">{{ 'sets.exportRarities' | translate }}</span>
+          <div class="rarity-toggle-row">
+            <button
+              type="button"
+              class="rarity-toggle-btn"
+              [class.active]="isAllExportRaritiesActive()"
+              [attr.aria-label]="'sets.allRarities' | translate"
+              [title]="'sets.allRarities' | translate"
+              (click)="clearExportRarities()"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="7" height="7" rx="1" />
+                <rect x="7.5" y="7.5" width="7" height="7" rx="1" />
+              </svg>
+            </button>
+            @for (r of availableRarities; track r) {
+              <button
+                type="button"
+                class="rarity-toggle-btn"
+                [class.active]="isExportRarityActive(r)"
+                [attr.aria-label]="r"
+                [title]="r"
+                (click)="toggleExportRarity(r)"
+              >
+                <img [src]="rarityIcon(r)" [alt]="r" (error)="onRarityIconError($event)" />
+                <span class="rarity-fallback">{{ r }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+      <div class="export-missing-field">
+        <span class="export-missing-label">{{ 'sets.exportFormat' | translate }}</span>
+        <div class="export-missing-radio-row">
+          <label>
+            <input type="radio" name="exportFormat" value="tcgplayer" [(ngModel)]="exportFormat" />
+            TCGplayer
+          </label>
+          <label>
+            <input type="radio" name="exportFormat" value="cardmarket" [(ngModel)]="exportFormat" />
+            Cardmarket
+          </label>
+        </div>
+      </div>
+      <div class="export-missing-field">
+        <span class="export-missing-label">{{ 'sets.exportLanguage' | translate }}</span>
+        <div class="export-missing-radio-row">
+          <label>
+            <input type="radio" name="exportLanguage" value="en" [(ngModel)]="exportLanguage" />
+            {{ 'sets.exportLanguageEn' | translate }}
+          </label>
+          <label>
+            <input type="radio" name="exportLanguage" value="fr" [(ngModel)]="exportLanguage" />
+            {{ 'sets.exportLanguageFr' | translate }}
+          </label>
+        </div>
+      </div>
+      <div class="export-missing-field">
+        <label class="export-missing-checkbox">
+          <input type="checkbox" [(ngModel)]="exportExcludeInDeck" />
+          {{ 'sets.excludeInDeck' | translate }}
+        </label>
+      </div>
+      <button type="button" class="btn btn-primary" [disabled]="exportingMissing" (click)="exportMissing()">
+        {{ (exportingMissing ? 'common.exporting' : 'sets.exportMissing') | translate }}
+      </button>
+    </div>
+  </app-modal>
+}
+
+@if (shareModalOpen) {
+  <app-modal [title]="'sets.shareSet' | translate" (closed)="closeShareModal()">
+    <div class="export-missing-modal">
+      @if (!createdShare) {
+        <div class="export-missing-field">
+          <span class="export-missing-label">{{ 'sets.shareDuration' | translate }}</span>
+          <div class="export-missing-radio-row">
+            @for (days of shareDurationOptions; track days) {
+              <label>
+                <input type="radio" name="shareDuration" [value]="days" [(ngModel)]="shareDurationDays" />
+                {{ (days === 1 ? 'sets.shareDurationOneDay' : 'sets.shareDurationDays') | translate: { count: days } }}
+              </label>
+            }
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" [disabled]="creatingShare" (click)="createShare()">
+          {{ (creatingShare ? 'sets.shareCreating' : 'sets.shareCreateLink') | translate }}
+        </button>
+      } @else {
+        <div class="export-missing-field">
+          <input type="text" class="input share-link-input" readonly [value]="shareUrl(createdShare)" />
+          <span class="export-missing-label">
+            {{ 'sets.shareLinkExpires' | translate: { date: (createdShare.expires_at | date: 'medium') } }}
+          </span>
+        </div>
+        <button type="button" class="btn btn-primary" (click)="copyShareLink(createdShare)">
+          {{ 'sets.shareCopyLink' | translate }}
+        </button>
+      }
+    </div>
+  </app-modal>
+}

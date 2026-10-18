@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  margin-top: var(--space-3);
+}
+
+.gestion-progress {
+  &.is-done {
+    .gestion-progress-label span:first-child {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+  }
+}
+
+.gestion-progress-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.gestion-progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.3s ease;
+}
+
+.gestion-progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.gestion-progress-detail {
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.gestion-progress-counts {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  ::ng-deep .count-chip {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    background: var(--color-surface-alt, var(--color-border));
+    border-radius: 999px;
+    padding: 0.2rem 0.7rem;
+    white-space: nowrap;
+  }
+}

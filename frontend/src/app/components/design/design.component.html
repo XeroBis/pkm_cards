@@ -1,0 +1,76 @@
+<h2>{{ 'nav.design' | translate }}</h2>
+<p class="intro">{{ 'design.intro' | translate }}</p>
+
+<section class="block">
+  <h3>{{ 'design.colors' | translate }}</h3>
+  <div class="swatches">
+    @for (color of colors; track color.var) {
+      <div class="swatch">
+        <div class="swatch-color" [style.background]="'var(' + color.var + ')'"></div>
+        <span class="swatch-name">{{ color.name }}</span>
+        <code>{{ color.var }}</code>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="block">
+  <h3>{{ 'design.typography' | translate }}</h3>
+  <h1>{{ 'design.heading1' | translate }}</h1>
+  <h2>{{ 'design.heading2' | translate }}</h2>
+  <h3>{{ 'design.heading3' | translate }}</h3>
+  <p>{{ 'design.bodyText' | translate }}</p>
+  <p class="muted">{{ 'design.mutedText' | translate }}</p>
+</section>
+
+<section class="block">
+  <h3>{{ 'design.buttons' | translate }}</h3>
+  <div class="row">
+    <button type="button" class="btn btn-primary">{{ 'design.primary' | translate }}</button>
+    <button type="button" class="btn btn-secondary">{{ 'design.secondary' | translate }}</button>
+    <button type="button" class="btn btn-ghost">{{ 'design.ghost' | translate }}</button>
+    <button type="button" class="btn btn-primary" disabled>{{ 'design.disabled' | translate }}</button>
+    <button type="button" class="btn btn-primary btn-sm">{{ 'design.small' | translate }}</button>
+  </div>
+</section>
+
+<section class="block">
+  <h3>{{ 'design.formControls' | translate }}</h3>
+  <div class="row">
+    <input type="text" class="input" [placeholder]="'design.textInputPlaceholder' | translate" [(ngModel)]="sampleText" />
+    <select class="select">
+      <option>{{ 'design.selectOption' | translate }}</option>
+      <option>{{ 'design.anotherOption' | translate }}</option>
+    </select>
+  </div>
+</section>
+
+<section class="block">
+  <h3>{{ 'design.badges' | translate }}</h3>
+  <div class="row">
+    <span class="badge">{{ 'design.default' | translate }}</span>
+    <span class="badge badge-success">{{ 'design.success' | translate }}</span>
+    <span class="badge badge-error">{{ 'design.error' | translate }}</span>
+    <span class="badge badge-warning">{{ 'design.warning' | translate }}</span>
+  </div>
+</section>
+
+<section class="block">
+  <h3>{{ 'design.surfaceCard' | translate }}</h3>
+  <div class="surface sample-card">
+    <strong>{{ 'design.cardTitle' | translate }}</strong>
+    <p class="muted">{{ 'design.surfaceDesc' | translate }}</p>
+  </div>
+</section>
+
+<section class="block">
+  <h3>{{ 'design.modal' | translate }}</h3>
+  <button type="button" class="btn btn-secondary" (click)="modalOpen = true">{{ 'design.openExampleModal' | translate }}</button>
+</section>
+
+@if (modalOpen) {
+  <app-modal [title]="'design.exampleModalTitle' | translate" (closed)="modalOpen = false">
+    <p>{{ 'design.modalBody' | translate }}</p>
+    <button type="button" class="btn btn-primary" (click)="modalOpen = false">{{ 'common.close' | translate }}</button>
+  </app-modal>
+}

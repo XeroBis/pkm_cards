@@ -1,0 +1,18 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Card data (images too large for git; metadata is regenerated)
+backend/data/*
+
+
+
+# Secrets — copy .env.template to .env and fill in real values
+.env

@@ -1,0 +1,104 @@
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.page-title {
+  margin: 0;
+  flex: 1;
+}
+
+.new-list-btn {
+  width: 2.375rem;
+  height: 2.375rem;
+  padding: 0;
+  flex-shrink: 0;
+  border-color: var(--color-primary-dark);
+
+  svg {
+    display: block;
+    pointer-events: none;
+  }
+}
+
+.shopping-list-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.shopping-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+
+.shopping-list-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+.shopping-list-card-name {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.shopping-list-card-progress {
+  color: var(--color-text-muted);
+}
+
+.shopping-list-card-count {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.shopping-list-card-date {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.row-actions {
+  margin-top: var(--space-2);
+  display: flex;
+  gap: var(--space-2);
+
+  .btn {
+    flex: 1;
+  }
+}
+
+.btn-danger {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #a5301f;
+    border-color: #a5301f;
+  }
+}
